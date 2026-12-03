@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,14 +9,40 @@
 <style>
 :root{--bg:#0b0e14;--panel:#131925;--gold:#d6ad55;--text:#f1f3f6;--muted:#8994a5;--green:#24c78a;--red:#ef626c;--line:#283243}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif;padding-bottom:90px}
 header{padding:20px;background:#101621;border-bottom:1px solid var(--line)}
 .brand{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold)}
 .sub{font-size:11px;color:var(--muted);margin-top:5px}
-nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#101621;position:sticky;top:0;z-index:4}
-nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px 13px;border-radius:9px}
+
+/* NAVIGATION FIXÉE EN BAS */
+nav{
+ display:flex;
+ gap:5px;
+ overflow-x:auto;
+ overflow-y:hidden;
+ padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+ background:#101621;
+ position:fixed;
+ left:0;
+ right:0;
+ bottom:0;
+ z-index:100;
+ justify-content:space-around;
+ border-top:1px solid var(--line);
+ box-shadow:0 -5px 20px rgba(0,0,0,.35);
+}
+nav button{
+ white-space:nowrap;
+ flex:0 0 auto;
+ background:var(--panel);
+ color:var(--muted);
+ border:1px solid var(--line);
+ padding:11px 10px;
+ border-radius:9px;
+ font-size:11px;
+}
 nav button.active{background:var(--gold);color:#111;font-weight:bold}
-main{max-width:1100px;margin:auto;padding:16px}
+main{max-width:1100px;margin:auto;padding:16px 16px 30px}
 section{display:none}section.active{display:block}
 h2{font-size:19px;margin:10px 0 16px}
 h3{font-size:14px;color:var(--gold)}
@@ -37,7 +64,12 @@ th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-
 th{color:var(--gold)}
 .note,.muted{font-size:11px;color:var(--muted);line-height:1.6}
 .empty{text-align:center;color:var(--muted);padding:25px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:25px}}
+@media(min-width:700px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+ main{padding:25px 25px 40px}
+ nav{justify-content:center;gap:10px}
+ nav button{font-size:13px;padding:12px 18px}
+}
 </style>
 </head>
 <body>
@@ -156,7 +188,7 @@ th{color:var(--gold)}
   <p class="note">La suppression est définitive. Fais une sauvegarde avant cette opération.</p>
   <button class="secondary" onclick="clearAll()" style="color:#ef626c">Effacer tous les trades</button>
  </div>
- <p class="note">ARM JOURNAL MG — Version 1.0</p>
+ <p class="note">ARM JOURNAL MG — Version 1.1</p>
 </section>
 </main>
 
@@ -290,5 +322,4 @@ function clearAll(){
 render();
 </script>
 </body>
-                                       </html>
-  
+</html>
