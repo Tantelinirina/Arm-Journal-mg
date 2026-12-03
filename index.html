@@ -1,1 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<title>ARM JOURNAL MG</title>
+<style>
+:root{--bg:#0b0e14;--panel:#131925;--gold:#d6ad55;--text:#f1f3f6;--muted:#8994a5;--green:#24c78a;--red:#ef626c;--line:#283243}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:20px;background:#101621;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.sub{font-size:11px;color:var(--muted);margin-top:5px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#101621;position:sticky;top:0;z-index:4}
+nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px 13px;border-radius:9px}
+nav button.active{background:var(--gold);color:#111;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:16px}
+section{display:none}section.active{display:block}
+h2{font-size:19px;margin:10px 0 16px}
+h3{font-size:14px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px}
+.metric small{color:var(--muted);display:block;margin-bottom:9px}
+.metric strong{font-size:22px}
+.green{color:var(--green)}.red{color:var(--red)}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0c121c;color:var(--text);font-size:14px}
+textarea{min-height:75px}
+button{cursor:pointer}
+.primary{background:var(--gold);color:#111;font-weight:bold;border:0;border-radius:9px;padding:13px;width:100%;margin-top:15px}
+.secondary{background:#192231;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--gold)}
+.note,.muted{font-size:11px;color:var(--muted);line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:25px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:25px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ARM JOURNAL MG</div>
+ <div class="sub">TRADING PERFORMANCE • DISCIPLINE • RISK MANAGEMENT</div>
+</header>
 
+<nav>
+ <button class="active" data-tab="dashboard">Dashboard</button>
+ <button data-tab="add">Nouveau trade</button>
+ <button data-tab="history">Historique</button>
+ <button data-tab="stats">Statistiques</button>
+ <button data-tab="settings">Paramètres</button>
+</nav>
+
+<main>
+<section id="dashboard" class="active">
+ <h2>Tableau de bord</h2>
+ <div class="grid">
+  <div class="card metric"><small>Profit / Perte net</small><strong id="totalPnl">0.00 $</strong></div>
+  <div class="card metric"><small>Nombre de trades</small><strong id="totalTrades">0</strong></div>
+  <div class="card metric"><small>Win rate</small><strong id="winRate">0%</strong></div>
+  <div class="card metric"><small>Profit Factor</small><strong id="profitFactor">0.00</strong></div>
+  <div class="card metric"><small>Trades gagnants</small><strong id="wins">0</strong></div>
+  <div class="card metric"><small>Trades perdants</small><strong id="losses">0</strong></div>
+  <div class="card metric"><small>Gain moyen</small><strong id="avgWin">0.00 $</strong></div>
+  <div class="card metric"><small>Perte moyenne</small><strong id="avgLoss">0.00 $</strong></div>
+ </div>
+ <div class="panel"><h3>Derniers trades</h3><div id="recent"></div></div>
+ <p class="note">Données conservées localement sur cet appareil. Fais régulièrement une sauvegarde.</p>
+</section>
+
+<section id="add">
+ <h2>Enregistrer un trade</h2>
+ <div class="panel">
+  <form id="tradeForm">
+   <div class="row">
+    <div><label>Date</label><input id="date" type="date" required></div>
+    <div><label>Marché / Paire</label><input id="pair" placeholder="XAUUSD" required></div>
+   </div>
+   <div class="row">
+    <div><label>Direction</label><select id="side"><option>BUY</option><option>SELL</option></select></div>
+    <div><label>Session</label><select id="session"><option>ASIA</option><option>LONDON</option><option>NEW YORK</option><option>Autre</option></select></div>
+   </div>
+   <div class="row">
+    <div><label>Prix d'entrée</label><input id="entry" type="number" step="any"></div>
+    <div><label>Stop Loss</label><input id="sl" type="number" step="any"></div>
+   </div>
+   <div class="row">
+    <div><label>Take Profit</label><input id="tp" type="number" step="any"></div>
+    <div><label>Prix de sortie</label><input id="exit" type="number" step="any"></div>
+   </div>
+   <div class="row">
+    <div><label>Lot</label><input id="lots" type="number" step="any" placeholder="0.01"></div>
+    <div><label>Résultat</label><select id="result"><option>WIN</option><option>LOSS</option><option>BREAKEVEN</option></select></div>
+   </div>
+   <div class="row">
+    <div><label>Profit / Perte ($)</label><input id="pnl" type="number" step="any" required></div>
+    <div><label>Frais ($)</label><input id="fees" type="number" step="any" value="0"></div>
+   </div>
+   <label>Stratégie</label><input id="strategy" placeholder="Nom de la stratégie">
+   <label>Respect du plan ?</label><select id="discipline"><option>Oui</option><option>Non</option><option>Partiellement</option></select>
+   <label>Notes</label><textarea id="notes" placeholder="Analyse, émotions, erreurs..."></textarea>
+   <label>Capture d'écran</label><input id="image" type="file" accept="image/*">
+   <button class="primary" type="submit">ENREGISTRER LE TRADE</button>
+  </form>
+ </div>
+</section>
+
+<section id="history">
+ <h2>Historique des trades</h2>
+ <div class="panel">
+  <div class="row">
+   <div><label>Filtrer par paire</label><input id="filterPair" placeholder="XAUUSD"></div>
+   <div><label>Résultat</label><select id="filterResult"><option value="">Tous</option><option>WIN</option><option>LOSS</option><option>BREAKEVEN</option></select></div>
+  </div>
+ </div>
+ <div class="panel tablewrap">
+  <table><thead><tr><th>Date</th><th>Paire</th><th>Direction</th><th>Résultat</th><th>P/L net</th><th>Action</th></tr></thead>
+  <tbody id="tradeRows"></tbody></table>
+  <div id="noTrades" class="empty">Aucun trade enregistré.</div>
+ </div>
+</section>
+
+<section id="stats">
+ <h2>Statistiques</h2>
+ <div class="grid">
+  <div class="card metric"><small>Meilleur trade</small><strong id="best">0.00 $</strong></div>
+  <div class="card metric"><small>Pire trade</small><strong id="worst">0.00 $</strong></div>
+  <div class="card metric"><small>Espérance par trade</small><strong id="expectancy">0.00 $</strong></div>
+  <div class="card metric"><small>Trades disciplinés</small><strong id="disciplineRate">0%</strong></div>
+ </div>
+ <div class="panel"><h3>Résultats par session</h3><div id="sessionStats"></div></div>
+ <div class="panel"><h3>Résultats par paire</h3><div id="pairStats"></div></div>
+</section>
+
+<section id="settings">
+ <h2>Paramètres et sauvegarde</h2>
+ <div class="panel">
+  <h3>Gestion des données</h3>
+  <p class="note">Télécharge une sauvegarde JSON pour conserver tes trades.</p>
+  <button class="secondary" onclick="backup()">Exporter sauvegarde</button>
+  <button class="secondary" onclick="document.getElementById('restoreFile').click()">Restaurer sauvegarde</button>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+  <label>Devise</label>
+  <select id="currency"><option value="$">USD ($)</option><option value="€">EUR (€)</option><option value="Ar">Ariary (Ar)</option></select>
+  <button class="primary" onclick="saveCurrency()">Enregistrer la devise</button>
+ </div>
+ <div class="panel">
+  <h3>Exporter les trades en CSV</h3>
+  <button class="secondary" onclick="exportCSV()">Télécharger CSV</button>
+ </div>
+ <div class="panel">
+  <h3>Zone de sécurité</h3>
+  <p class="note">La suppression est définitive. Fais une sauvegarde avant cette opération.</p>
+  <button class="secondary" onclick="clearAll()" style="color:#ef626c">Effacer tous les trades</button>
+ </div>
+ <p class="note">ARM JOURNAL MG — Version 1.0</p>
+</section>
+</main>
+
+<script>
+const KEY="arm_journal_mg_trades_v1";
+let trades=JSON.parse(localStorage.getItem(KEY)||"[]");
+let currency=localStorage.getItem("arm_currency")||"$";
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toFixed(2)+" "+currency;
+const net=t=>(Number(t.pnl)||0)-(Number(t.fees)||0);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function save(){localStorage.setItem(KEY,JSON.stringify(trades));render()}
+function go(tab){
+ document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===tab));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ if(tab==="history")renderHistory();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+$("date").value=new Date().toISOString().slice(0,10);
+
+$("tradeForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ let image="";
+ const file=$("image").files[0];
+ if(file){
+  if(file.size>1500000){alert("Image trop volumineuse. Choisis une image de moins de 1,5 Mo.");return}
+  image=await new Promise((resolve,reject)=>{
+   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)
+  });
+ }
+ const t={
+  id:Date.now(),date:$("date").value,pair:$("pair").value.trim().toUpperCase(),
+  side:$("side").value,session:$("session").value,entry:$("entry").value,
+  sl:$("sl").value,tp:$("tp").value,exit:$("exit").value,lots:$("lots").value,
+  result:$("result").value,pnl:Number($("pnl").value),fees:Number($("fees").value||0),
+  strategy:$("strategy").value,discipline:$("discipline").value,
+  notes:$("notes").value,image
+ };
+ trades.unshift(t);save();e.target.reset();
+ $("date").value=new Date().toISOString().slice(0,10);
+ alert("Trade enregistré avec succès.");go("dashboard");
+});
+
+function render(){
+ const total=trades.reduce((s,t)=>s+net(t),0);
+ const wins=trades.filter(t=>net(t)>0),losses=trades.filter(t=>net(t)<0);
+ const gp=wins.reduce((s,t)=>s+net(t),0),gl=Math.abs(losses.reduce((s,t)=>s+net(t),0));
+ $("totalPnl").textContent=money(total);
+ $("totalPnl").className=total>=0?"green":"red";
+ $("totalTrades").textContent=trades.length;
+ $("wins").textContent=wins.length;$("losses").textContent=losses.length;
+ $("winRate").textContent=(trades.length?wins.length/trades.length*100:0).toFixed(1)+"%";
+ $("profitFactor").textContent=gl?(gp/gl).toFixed(2):(gp?"∞":"0.00");
+ $("avgWin").textContent=money(wins.length?gp/wins.length:0);
+ $("avgLoss").textContent=money(losses.length?gl/losses.length:0);
+ const values=trades.map(net);
+ $("best").textContent=money(values.length?Math.max(...values):0);
+ $("worst").textContent=money(values.length?Math.min(...values):0);
+ $("expectancy").textContent=money(trades.length?total/trades.length:0);
+ $("disciplineRate").textContent=(trades.length?trades.filter(t=>t.discipline==="Oui").length/trades.length*100:0).toFixed(1)+"%";
+ $("recent").innerHTML=trades.slice(0,5).map(t=>`<p>${safe(t.date)} — <b>${safe(t.pair)}</b> — <span class="${net(t)>=0?'green':'red'}">${money(net(t))}</span></p>`).join("")||'<div class="empty">Ajoute ton premier trade.</div>';
+ renderHistory();renderGroups();
+}
+
+function renderHistory(){
+ const q=($("filterPair").value||"").toUpperCase(),r=$("filterResult").value;
+ const list=trades.filter(t=>t.pair.includes(q)&&(!r||t.result===r));
+ $("tradeRows").innerHTML=list.map(t=>`<tr>
+ <td>${safe(t.date)}</td><td>${safe(t.pair)}</td><td>${safe(t.side)}</td>
+ <td>${safe(t.result)}</td><td class="${net(t)>=0?'green':'red'}">${money(net(t))}</td>
+ <td><button class="secondary" onclick="details(${t.id})">Voir</button> <button class="secondary" onclick="removeTrade(${t.id})">X</button></td>
+ </tr>`).join("");
+ $("noTrades").style.display=list.length?"none":"block";
+}
+
+function renderGroups(){
+ const groups=field=>{
+  const map={};trades.forEach(t=>{const k=t[field]||"Autre";map[k]=(map[k]||0)+net(t)});
+  return Object.entries(map).map(([k,v])=>`<p>${safe(k)} : <b class="${v>=0?'green':'red'}">${money(v)}</b></p>`).join("")||'<p class="muted">Pas encore de données.</p>';
+ };
+ $("sessionStats").innerHTML=groups("session");
+ $("pairStats").innerHTML=groups("pair");
+}
+
+function details(id){
+ const t=trades.find(x=>x.id===id);if(!t)return;
+ alert(`TRADE ${t.pair}\nDate : ${t.date}\nDirection : ${t.side}\nSession : ${t.session}\nEntrée : ${t.entry}\nSL : ${t.sl}\nTP : ${t.tp}\nSortie : ${t.exit}\nLot : ${t.lots}\nP/L net : ${money(net(t))}\nStratégie : ${t.strategy}\nDiscipline : ${t.discipline}\nNotes : ${t.notes}`);
+}
+function removeTrade(id){if(confirm("Supprimer ce trade ?")){trades=trades.filter(t=>t.id!==id);save()}}
+$("filterPair").addEventListener("input",renderHistory);
+$("filterResult").addEventListener("change",renderHistory);
+
+function backup(){
+ const blob=new Blob([JSON.stringify({trades,currency},null,2)],{type:"application/json"});
+ download(blob,"ARM-JOURNAL-MG-backup.json");
+}
+function exportCSV(){
+ const head=["Date","Paire","Direction","Session","Résultat","Pnl","Frais","Net","Lot","Stratégie","Discipline","Notes"];
+ const rows=trades.map(t=>[t.date,t.pair,t.side,t.session,t.result,t.pnl,t.fees,net(t),t.lots,t.strategy,t.discipline,t.notes]);
+ const csv=[head,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+ download(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),"ARM-JOURNAL-MG-trades.csv");
+}
+function download(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+$("restoreFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  if(!Array.isArray(data.trades))throw Error();
+  if(confirm("Remplacer les trades actuels par cette sauvegarde ?")){
+   trades=data.trades;currency=data.currency||currency;
+   localStorage.setItem("arm_currency",currency);save();
+   alert("Sauvegarde restaurée.");
+  }
+ }catch(err){alert("Fichier de sauvegarde invalide.")}
+ e.target.value="";
+});
+function saveCurrency(){
+ currency=$("currency").value;localStorage.setItem("arm_currency",currency);
+ render();alert("Devise enregistrée.");
+}
+$("currency").value=currency;
+function clearAll(){
+ if(confirm("ATTENTION : supprimer définitivement tous les trades ?")){
+  trades=[];save();
+ }
+}
+render();
+</script>
+</body>
+                                       </html>
+  
