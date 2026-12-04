@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,22 +9,24 @@
 <style>
 :root{--bg:#0b0e14;--panel:#131925;--gold:#d6ad55;--text:#f1f3f6;--muted:#8994a5;--green:#24c78a;--red:#ef626c;--line:#283243}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif;padding-bottom:90px}
 header{padding:20px;background:#101621;border-bottom:1px solid var(--line)}
 .brand{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold)}
 .sub{font-size:11px;color:var(--muted);margin-top:5px}
-nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#101621;position:sticky;top:0;z-index:4}
-nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px 13px;border-radius:9px}
+nav{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#101621;position:fixed;left:0;right:0;bottom:0;z-index:100;justify-content:space-around;border-top:1px solid var(--line);box-shadow:0 -5px 20px rgba(0,0,0,.35)}
+nav button{white-space:nowrap;flex:0 0 auto;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px 10px;border-radius:9px;font-size:11px}
 nav button.active{background:var(--gold);color:#111;font-weight:bold}
-main{max-width:1100px;margin:auto;padding:16px}
-section{display:none}section.active{display:block}
+main{max-width:1100px;margin:auto;padding:16px 16px 30px}
+section{display:none}
+section.active{display:block}
 h2{font-size:19px;margin:10px 0 16px}
 h3{font-size:14px;color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px}
 .metric small{color:var(--muted);display:block;margin-bottom:9px}
 .metric strong{font-size:22px}
-.green{color:var(--green)}.red{color:var(--red)}
+.green{color:var(--green)}
+.red{color:var(--red)}
 label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
 input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0c121c;color:var(--text);font-size:14px}
 textarea{min-height:75px}
@@ -37,10 +40,23 @@ th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-
 th{color:var(--gold)}
 .note,.muted{font-size:11px;color:var(--muted);line-height:1.6}
 .empty{text-align:center;color:var(--muted);padding:25px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:25px}}
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.photo-grid img{width:100%;height:180px;object-fit:contain;background:#080c13;border:1px solid var(--line);border-radius:9px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;overflow:auto;padding:20px}
+.modal.show{display:block}
+.modal-content{max-width:650px;margin:25px auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}
+.modal-content p{line-height:1.6;overflow-wrap:anywhere}
+.modal-close{width:100%;padding:12px;background:var(--gold);color:#111;border:0;border-radius:8px;font-weight:bold;margin-top:15px}
+@media(min-width:700px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+ main{padding:25px 25px 40px}
+ nav{justify-content:center;gap:10px}
+ nav button{font-size:13px;padding:12px 18px}
+}
 </style>
 </head>
 <body>
+
 <header>
  <div class="brand">ARM JOURNAL MG</div>
  <div class="sub">TRADING PERFORMANCE • DISCIPLINE • RISK MANAGEMENT</div>
@@ -102,7 +118,9 @@ th{color:var(--gold)}
    <label>Stratégie</label><input id="strategy" placeholder="Nom de la stratégie">
    <label>Respect du plan ?</label><select id="discipline"><option>Oui</option><option>Non</option><option>Partiellement</option></select>
    <label>Notes</label><textarea id="notes" placeholder="Analyse, émotions, erreurs..."></textarea>
-   <label>Capture d'écran</label><input id="image" type="file" accept="image/*">
+   <label>Captures d'écran (maximum 5 images)</label>
+   <input id="image" type="file" accept="image/*" multiple>
+   <p class="note">Sélectionne jusqu'à 5 images depuis ton téléphone. Les images seront compressées automatiquement.</p>
    <button class="primary" type="submit">ENREGISTRER LE TRADE</button>
   </form>
  </div>
@@ -117,8 +135,10 @@ th{color:var(--gold)}
   </div>
  </div>
  <div class="panel tablewrap">
-  <table><thead><tr><th>Date</th><th>Paire</th><th>Direction</th><th>Résultat</th><th>P/L net</th><th>Action</th></tr></thead>
-  <tbody id="tradeRows"></tbody></table>
+  <table>
+   <thead><tr><th>Date</th><th>Paire</th><th>Direction</th><th>Résultat</th><th>P/L net</th><th>Action</th></tr></thead>
+   <tbody id="tradeRows"></tbody>
+  </table>
   <div id="noTrades" class="empty">Aucun trade enregistré.</div>
  </div>
 </section>
@@ -156,9 +176,16 @@ th{color:var(--gold)}
   <p class="note">La suppression est définitive. Fais une sauvegarde avant cette opération.</p>
   <button class="secondary" onclick="clearAll()" style="color:#ef626c">Effacer tous les trades</button>
  </div>
- <p class="note">ARM JOURNAL MG — Version 1.0</p>
+ <p class="note">ARM JOURNAL MG — Version 1.2</p>
 </section>
 </main>
+
+<div id="detailsModal" class="modal">
+ <div class="modal-content">
+  <div id="detailsContent"></div>
+  <button class="modal-close" onclick="closeDetails()">FERMER</button>
+ </div>
+</div>
 
 <script>
 const KEY="arm_journal_mg_trades_v1";
@@ -169,126 +196,298 @@ const money=n=>(Number(n)||0).toFixed(2)+" "+currency;
 const net=t=>(Number(t.pnl)||0)-(Number(t.fees)||0);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function save(){localStorage.setItem(KEY,JSON.stringify(trades));render()}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(trades));
+ render();
+}
+
 function go(tab){
  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===tab));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  if(tab==="history")renderHistory();
 }
+
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
 $("date").value=new Date().toISOString().slice(0,10);
 
+/* COMPRESSION DES IMAGES */
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const max=1280;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",0.72));
+   };
+   img.onerror=reject;
+   img.src=reader.result;
+  };
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
+
+/* ENREGISTREMENT DU TRADE ET DES PHOTOS */
 $("tradeForm").addEventListener("submit",async e=>{
  e.preventDefault();
- let image="";
- const file=$("image").files[0];
- if(file){
-  if(file.size>1500000){alert("Image trop volumineuse. Choisis une image de moins de 1,5 Mo.");return}
-  image=await new Promise((resolve,reject)=>{
-   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)
-  });
+
+ const selected=Array.from($("image").files||[]);
+
+ if(selected.length>5){
+  alert("Maximum 5 images par trade.");
+  return;
  }
+
+ if(selected.some(f=>!f.type.startsWith("image/"))){
+  alert("Choisis uniquement des images.");
+  return;
+ }
+
+ let images=[];
+
+ try{
+  for(const file of selected){
+   images.push(await compressImage(file));
+  }
+ }catch(err){
+  alert("Impossible de lire une image. Essaie avec une autre photo.");
+  return;
+ }
+
  const t={
-  id:Date.now(),date:$("date").value,pair:$("pair").value.trim().toUpperCase(),
-  side:$("side").value,session:$("session").value,entry:$("entry").value,
-  sl:$("sl").value,tp:$("tp").value,exit:$("exit").value,lots:$("lots").value,
-  result:$("result").value,pnl:Number($("pnl").value),fees:Number($("fees").value||0),
-  strategy:$("strategy").value,discipline:$("discipline").value,
-  notes:$("notes").value,image
+  id:Date.now(),
+  date:$("date").value,
+  pair:$("pair").value.trim().toUpperCase(),
+  side:$("side").value,
+  session:$("session").value,
+  entry:$("entry").value,
+  sl:$("sl").value,
+  tp:$("tp").value,
+  exit:$("exit").value,
+  lots:$("lots").value,
+  result:$("result").value,
+  pnl:Number($("pnl").value),
+  fees:Number($("fees").value||0),
+  strategy:$("strategy").value,
+  discipline:$("discipline").value,
+  notes:$("notes").value,
+  images:images,
+  image:images[0]||""
  };
- trades.unshift(t);save();e.target.reset();
+
+ trades.unshift(t);
+
+ try{
+  save();
+ }catch(err){
+  trades.shift();
+  alert("Stockage plein. Fais une sauvegarde et essaie avec moins d'images.");
+  return;
+ }
+
+ e.target.reset();
  $("date").value=new Date().toISOString().slice(0,10);
- alert("Trade enregistré avec succès.");go("dashboard");
+ alert("Trade enregistré avec succès.");
+ go("dashboard");
 });
 
+/* TABLEAU DE BORD */
 function render(){
  const total=trades.reduce((s,t)=>s+net(t),0);
- const wins=trades.filter(t=>net(t)>0),losses=trades.filter(t=>net(t)<0);
- const gp=wins.reduce((s,t)=>s+net(t),0),gl=Math.abs(losses.reduce((s,t)=>s+net(t),0));
+ const wins=trades.filter(t=>net(t)>0);
+ const losses=trades.filter(t=>net(t)<0);
+ const gp=wins.reduce((s,t)=>s+net(t),0);
+ const gl=Math.abs(losses.reduce((s,t)=>s+net(t),0));
+
  $("totalPnl").textContent=money(total);
  $("totalPnl").className=total>=0?"green":"red";
  $("totalTrades").textContent=trades.length;
- $("wins").textContent=wins.length;$("losses").textContent=losses.length;
+ $("wins").textContent=wins.length;
+ $("losses").textContent=losses.length;
  $("winRate").textContent=(trades.length?wins.length/trades.length*100:0).toFixed(1)+"%";
  $("profitFactor").textContent=gl?(gp/gl).toFixed(2):(gp?"∞":"0.00");
  $("avgWin").textContent=money(wins.length?gp/wins.length:0);
  $("avgLoss").textContent=money(losses.length?gl/losses.length:0);
+
  const values=trades.map(net);
  $("best").textContent=money(values.length?Math.max(...values):0);
  $("worst").textContent=money(values.length?Math.min(...values):0);
  $("expectancy").textContent=money(trades.length?total/trades.length:0);
  $("disciplineRate").textContent=(trades.length?trades.filter(t=>t.discipline==="Oui").length/trades.length*100:0).toFixed(1)+"%";
- $("recent").innerHTML=trades.slice(0,5).map(t=>`<p>${safe(t.date)} — <b>${safe(t.pair)}</b> — <span class="${net(t)>=0?'green':'red'}">${money(net(t))}</span></p>`).join("")||'<div class="empty">Ajoute ton premier trade.</div>';
- renderHistory();renderGroups();
+
+ $("recent").innerHTML=trades.slice(0,5).map(t=>
+  `<p>${safe(t.date)} — <b>${safe(t.pair)}</b> — <span class="${net(t)>=0?"green":"red"}">${money(net(t))}</span></p>`
+ ).join("")||'<div class="empty">Ajoute ton premier trade.</div>';
+
+ renderHistory();
+ renderGroups();
 }
 
+/* HISTORIQUE */
 function renderHistory(){
- const q=($("filterPair").value||"").toUpperCase(),r=$("filterResult").value;
+ const q=($("filterPair").value||"").toUpperCase();
+ const r=$("filterResult").value;
  const list=trades.filter(t=>t.pair.includes(q)&&(!r||t.result===r));
- $("tradeRows").innerHTML=list.map(t=>`<tr>
- <td>${safe(t.date)}</td><td>${safe(t.pair)}</td><td>${safe(t.side)}</td>
- <td>${safe(t.result)}</td><td class="${net(t)>=0?'green':'red'}">${money(net(t))}</td>
- <td><button class="secondary" onclick="details(${t.id})">Voir</button> <button class="secondary" onclick="removeTrade(${t.id})">X</button></td>
- </tr>`).join("");
+
+ $("tradeRows").innerHTML=list.map(t=>`
+  <tr>
+   <td>${safe(t.date)}</td>
+   <td>${safe(t.pair)}</td>
+   <td>${safe(t.side)}</td>
+   <td>${safe(t.result)}</td>
+   <td class="${net(t)>=0?"green":"red"}">${money(net(t))}</td>
+   <td>
+    <button class="secondary" onclick="details(${t.id})">Voir</button>
+    <button class="secondary" onclick="removeTrade(${t.id})">X</button>
+   </td>
+  </tr>
+ `).join("");
+
  $("noTrades").style.display=list.length?"none":"block";
 }
 
+/* STATISTIQUES PAR GROUPE */
 function renderGroups(){
  const groups=field=>{
-  const map={};trades.forEach(t=>{const k=t[field]||"Autre";map[k]=(map[k]||0)+net(t)});
-  return Object.entries(map).map(([k,v])=>`<p>${safe(k)} : <b class="${v>=0?'green':'red'}">${money(v)}</b></p>`).join("")||'<p class="muted">Pas encore de données.</p>';
+  const map={};
+  trades.forEach(t=>{
+   const k=t[field]||"Autre";
+   map[k]=(map[k]||0)+net(t);
+  });
+  return Object.entries(map).map(([k,v])=>
+   `<p>${safe(k)} : <b class="${v>=0?"green":"red"}">${money(v)}</b></p>`
+  ).join("")||'<p class="muted">Pas encore de données.</p>';
  };
  $("sessionStats").innerHTML=groups("session");
  $("pairStats").innerHTML=groups("pair");
 }
 
+/* DÉTAILS DU TRADE ET AFFICHAGE DES PHOTOS */
 function details(id){
- const t=trades.find(x=>x.id===id);if(!t)return;
- alert(`TRADE ${t.pair}\nDate : ${t.date}\nDirection : ${t.side}\nSession : ${t.session}\nEntrée : ${t.entry}\nSL : ${t.sl}\nTP : ${t.tp}\nSortie : ${t.exit}\nLot : ${t.lots}\nP/L net : ${money(net(t))}\nStratégie : ${t.strategy}\nDiscipline : ${t.discipline}\nNotes : ${t.notes}`);
+ const t=trades.find(x=>x.id===id);
+ if(!t)return;
+
+ const photos=Array.isArray(t.images)&&t.images.length
+  ?t.images
+  :(t.image?[t.image]:[]);
+
+ $("detailsContent").innerHTML=`
+  <h2>Détails du trade</h2>
+  <p><b>Paire :</b> ${safe(t.pair)}</p>
+  <p><b>Date :</b> ${safe(t.date)}</p>
+  <p><b>Direction :</b> ${safe(t.side)}</p>
+  <p><b>Session :</b> ${safe(t.session)}</p>
+  <p><b>Entrée :</b> ${safe(t.entry)}</p>
+  <p><b>Stop Loss :</b> ${safe(t.sl)}</p>
+  <p><b>Take Profit :</b> ${safe(t.tp)}</p>
+  <p><b>Sortie :</b> ${safe(t.exit)}</p>
+  <p><b>Lot :</b> ${safe(t.lots)}</p>
+  <p><b>Résultat :</b> ${safe(t.result)}</p>
+  <p><b>P/L net :</b> ${money(net(t))}</p>
+  <p><b>Stratégie :</b> ${safe(t.strategy)}</p>
+  <p><b>Discipline :</b> ${safe(t.discipline)}</p>
+  <p><b>Notes :</b> ${safe(t.notes)}</p>
+  <h3>Captures d'écran (${photos.length}/5)</h3>
+  <div class="photo-grid">
+   ${photos.map((src,i)=>`<img src="${src}" alt="Capture ${i+1}">`).join("")}
+  </div>
+  ${photos.length?"":'<p class="muted">Aucune capture enregistrée pour ce trade.</p>'}
+ `;
+
+ $("detailsModal").classList.add("show");
 }
-function removeTrade(id){if(confirm("Supprimer ce trade ?")){trades=trades.filter(t=>t.id!==id);save()}}
+
+function closeDetails(){
+ $("detailsModal").classList.remove("show");
+}
+
+$("detailsModal").addEventListener("click",e=>{
+ if(e.target===$("detailsModal"))closeDetails();
+});
+
+function removeTrade(id){
+ if(confirm("Supprimer ce trade ?")){
+  trades=trades.filter(t=>t.id!==id);
+  save();
+ }
+}
+
 $("filterPair").addEventListener("input",renderHistory);
 $("filterResult").addEventListener("change",renderHistory);
 
+/* SAUVEGARDE */
 function backup(){
  const blob=new Blob([JSON.stringify({trades,currency},null,2)],{type:"application/json"});
  download(blob,"ARM-JOURNAL-MG-backup.json");
 }
+
 function exportCSV(){
  const head=["Date","Paire","Direction","Session","Résultat","Pnl","Frais","Net","Lot","Stratégie","Discipline","Notes"];
- const rows=trades.map(t=>[t.date,t.pair,t.side,t.session,t.result,t.pnl,t.fees,net(t),t.lots,t.strategy,t.discipline,t.notes]);
- const csv=[head,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+ const rows=trades.map(t=>[
+  t.date,t.pair,t.side,t.session,t.result,t.pnl,t.fees,net(t),t.lots,t.strategy,t.discipline,t.notes
+ ]);
+ const csv=[head,...rows].map(row=>
+  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
+ ).join("\n");
  download(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),"ARM-JOURNAL-MG-trades.csv");
 }
+
 function download(blob,name){
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(url);
 }
+
+/* RESTAURATION */
 $("restoreFile").addEventListener("change",async e=>{
- const f=e.target.files[0];if(!f)return;
+ const f=e.target.files[0];
+ if(!f)return;
+
  try{
   const data=JSON.parse(await f.text());
   if(!Array.isArray(data.trades))throw Error();
+
   if(confirm("Remplacer les trades actuels par cette sauvegarde ?")){
-   trades=data.trades;currency=data.currency||currency;
-   localStorage.setItem("arm_currency",currency);save();
+   trades=data.trades;
+   currency=data.currency||currency;
+   localStorage.setItem("arm_currency",currency);
+   save();
    alert("Sauvegarde restaurée.");
   }
- }catch(err){alert("Fichier de sauvegarde invalide.")}
+ }catch(err){
+  alert("Fichier de sauvegarde invalide.");
+ }
  e.target.value="";
 });
+
+/* DEVISE ET SUPPRESSION */
 function saveCurrency(){
- currency=$("currency").value;localStorage.setItem("arm_currency",currency);
- render();alert("Devise enregistrée.");
+ currency=$("currency").value;
+ localStorage.setItem("arm_currency",currency);
+ render();
+ alert("Devise enregistrée.");
 }
+
 $("currency").value=currency;
+
 function clearAll(){
  if(confirm("ATTENTION : supprimer définitivement tous les trades ?")){
-  trades=[];save();
+  trades=[];
+  save();
  }
 }
+
 render();
 </script>
 </body>
-                                       </html>
-  
+</html>
